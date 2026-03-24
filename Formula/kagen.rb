@@ -6,6 +6,7 @@ class Kagen < Formula
   license "BSD-2-Clause"
 
   depends_on "cmake" => :build
+  depends_on "gcc" => :build if OS.linux?
   depends_on "open-mpi"
   depends_on "boost"
   depends_on "cgal"
