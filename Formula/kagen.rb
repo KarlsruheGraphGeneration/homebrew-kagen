@@ -6,12 +6,15 @@ class Kagen < Formula
   license "BSD-2-Clause"
 
   depends_on "cmake" => :build
-  depends_on "gcc" => :build if OS.linux?
-  depends_on "open-mpi"
   depends_on "boost"
   depends_on "cgal"
   depends_on "gmp"
   depends_on "mpfr"
+  depends_on "open-mpi"
+
+  on_linux do
+    depends_on "gcc"
+  end
 
   # Bundled submodules (not included in GitHub release tarballs)
   resource "libmorton" do
@@ -25,6 +28,15 @@ class Kagen < Formula
   end
 
   def install
+    if OS.linux?
+      # Homebrew shim may pick a system gcc without matching g++;
+      # force Homebrew's own GCC to ensure both C and C++ compilers exist
+      gcc = Formula["gcc"]
+      gcc_ver = gcc.version.major
+      ENV["CC"] = gcc.opt_bin/"gcc-#{gcc_ver}"
+      ENV["CXX"] = gcc.opt_bin/"g++-#{gcc_ver}"
+    end
+
     (buildpath/"extlib/libmorton").install resource("libmorton")
     (buildpath/"extlib/xxHash").install resource("xxHash")
 
